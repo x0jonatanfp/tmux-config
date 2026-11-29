@@ -49,10 +49,14 @@ if [[ ${1:-} != --no-plugins ]]; then
   plugin tmux-continuum "$CONTINUUM_REF"
 fi
 
-# Arranque automático: se habilita (no se arranca ahora, para no tocar un servidor en marcha).
+# Arranque automático: se habilita (no se arranca ahora, para no tocar un servidor en marcha) y se
+# activa el lingering para que arranque en el boot.
 # Sin bus de usuario (ssh sin sesión, contenedor, pruebas) se omite.
 if systemctl --user daemon-reload 2>/dev/null; then
   systemctl --user enable tmux.service 2>&1 | sed 's/^/systemd   /'
+  # Lingering: sin él el servicio solo vive mientras haya una sesión de login y, tras un reinicio,
+  # no arranca hasta el primer login.
+  loginctl enable-linger "$USER" 2>&1 | sed 's/^/linger    /'
 else
   echo "omitido  systemd de usuario no disponible: habilita tmux.service a mano"
 fi

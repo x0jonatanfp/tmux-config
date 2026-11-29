@@ -41,7 +41,7 @@ check "paleta fucsia sin restos del rosa antiguo" bash -c '! grep -qiE "#ff6fb5|
 # (sesión, teclado del prefijo y reloj) para que no se pierdan al reescribir la barra.
 check "barra: iconos de sesión, prefijo y reloj" bash -c 'for g in "\xef\x92\x89" "\xef\x84\x9c" "\xef\x80\x97"; do grep -q "$(printf "$g")" "$0" || exit 1; done' "$repo/tmux.conf"
 check "barra: marca de paneles sincronizados" grep -q "pane_synchronized" "$repo/tmux.conf"
-check "plugins de persistencia sin run-shell -b" bash -c '! grep -qE "^run-shell -b .*(resurrect|continuum)" "$0"' "$repo/tmux.conf"
+check "continuum-restore en off (restaura el servicio)" test "$(tmux -L "$sock" show -gv @continuum-restore)" = off
 check "claude se restaura con --continue" grep -q 'claude->claude --continue' <<<"$(tmux -L "$sock" show -gv @resurrect-processes)"
 check "freebuff se restaura con --continue" grep -q 'freebuff->freebuff --continue' <<<"$(tmux -L "$sock" show -gv @resurrect-processes)"
 check "prefix w abre el selector de ventanas" grep -q 'tmux-windows' <<<"$(tmux -L "$sock" list-keys -T prefix w)"
@@ -59,14 +59,31 @@ check "segunda ejecución sin cambios" bash -c '! "$0" --no-plugins | grep -qE "
 
 # 3b. La unidad de systemd es válida (si systemd-analyze está disponible)
 if command -v systemd-analyze >/dev/null; then
-  # ExecStop apunta al plugin (%h); en el HOME temporal no está clonado, así que se simula.
-  mkdir -p "$HOME/.tmux/plugins/tmux-resurrect/scripts"
-  printf '#!/bin/sh\n' >"$HOME/.tmux/plugins/tmux-resurrect/scripts/save.sh"
-  chmod +x "$HOME/.tmux/plugins/tmux-resurrect/scripts/save.sh"
+  # ExecStartPost y ExecStop apuntan a tmux-persist (%h/.local/bin), enlazado por install.sh arriba.
   check "systemd-analyze verify tmux.service" systemd-analyze --user verify "$repo/systemd/tmux.service"
 else
   echo "omit  systemd-analyze no está instalado"
 fi
+
+# 3c. tmux-persist: guarda y restaura sin pisar el último estado bueno con uno vacío.
+# Se simulan save.sh y restore.sh del plugin con marcadores; el servidor es el aislado (-L).
+scripts=$HOME/.tmux/plugins/tmux-resurrect/scripts
+mkdir -p "$scripts"
+printf '#!/bin/sh\ntouch "$HOME/saved"\n' >"$scripts/save.sh"
+printf '#!/bin/sh\ntouch "$HOME/restored"\n' >"$scripts/restore.sh"
+chmod +x "$scripts"/*.sh
+tp() { TMUX="$(tmux -L "$sock" display -p '#{socket_path},0,0')" "$repo/bin/tmux-persist" "$@"; }
+export -f tp
+export sock repo
+tmux -L "$sock" -f /dev/null start-server \; set -g exit-empty off
+check "tmux-persist save con servidor vacío no guarda" bash -c 'rm -f "$HOME/saved"; tp save; test ! -e "$HOME/saved"'
+tmux -L "$sock" new-session -d -s persist
+check "tmux-persist save con sesiones guarda" bash -c 'rm -f "$HOME/saved"; tp save; test -e "$HOME/saved"'
+check "tmux-persist restore con sesiones no restaura" bash -c 'rm -f "$HOME/restored"; tp restore; test ! -e "$HOME/restored"'
+tmux -L "$sock" kill-session -t persist
+check "tmux-persist restore con servidor vacío restaura" bash -c 'rm -f "$HOME/restored"; tp restore; test -e "$HOME/restored"'
+check "tmux-persist sin argumento falla" bash -c '! "$0"' "$repo/bin/tmux-persist"
+tmux -L "$sock" kill-server 2>/dev/null
 
 # 4. Scripts de la barra
 check "tmux-working ignora un panel inválido" bash -c 'test -z "$("$0" x)"' "$repo/bin/tmux-working"
