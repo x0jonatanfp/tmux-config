@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.5.1](https://github.com/x0jonatanfp/tmux-config/compare/v1.5.0...v1.5.1) (2026-11-29)
+
+### Bug Fixes
+
+* **persist:** tmux vuelve solo tras un reinicio y no pisa el último guardado con uno vacío ([c1dad1a](https://github.com/x0jonatanfp/tmux-config/commit/c1dad1a3774e48d858a118afb378224f49506d9f))
+
 ## [1.5.0](https://github.com/x0jonatanfp/tmux-config/compare/v1.4.1...v1.5.0) (2026-11-28)
 
 ### Features
