@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Pruebas de tmux-config sin tocar la configuración real: usan un HOME temporal y un
-# servidor tmux aislado (-L). shellcheck, si está instalado, también se ejecuta.
 set -uo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -9,13 +7,12 @@ sock=tmux-config-test-$$
 fails=0
 trap 'tmux -L "$sock" kill-server 2>/dev/null; rm -rf "$tmp"' EXIT
 
-check() { # check <descripción> <comando...>
+check() {
   local desc=$1
   shift
   if "$@" >/dev/null 2>&1; then echo "ok    $desc"; else echo "FALLO $desc"; fails=$((fails + 1)); fi
 }
 
-# 1. Sintaxis de todos los scripts
 for f in "$repo"/bin/* "$repo"/install.sh "$repo"/tests/test.sh; do
   check "bash -n $(basename "$f")" bash -n "$f"
 done
@@ -25,8 +22,6 @@ else
   echo "omit  shellcheck no está instalado"
 fi
 
-# 2. La configuración carga sin errores y fija las opciones esperadas.
-# new-session -d mantiene vivo el servidor aislado; los errores de parseo salen por stderr.
 mkdir -p "$tmp/home"
 export HOME=$tmp/home XDG_RUNTIME_DIR=$tmp
 errors=$(tmux -L "$sock" -f "$repo/tmux.conf" new-session -d 2>&1)
@@ -37,8 +32,6 @@ check "monitor-activity off" test "$(tmux -L "$sock" show -wgv monitor-activity)
 check "monitor-silence 0" test "$(tmux -L "$sock" show -wgv monitor-silence)" = 0
 check "terminal-features con RGB" grep -q 'RGB' <<<"$(tmux -L "$sock" show -s terminal-features)"
 check "paleta fucsia sin restos del rosa antiguo" bash -c '! grep -qiE "#ff6fb5|#ffa6d2|#ff79c6|#9d2c6b" "$0" "$1" "$2"' "$repo/tmux.conf" "$repo/bin/tmux-git" "$repo/bin/tmux-switch" "$repo/bin/tmux-windows"
-# Los iconos son glifos Nerd Font invisibles al editar: se comprueban por sus bytes UTF-8
-# (sesión, teclado del prefijo y reloj) para que no se pierdan al reescribir la barra.
 check "barra: iconos de sesión, prefijo y reloj" bash -c 'for g in "\xef\x92\x89" "\xef\x84\x9c" "\xef\x80\x97"; do grep -q "$(printf "$g")" "$0" || exit 1; done' "$repo/tmux.conf"
 check "barra: marca de paneles sincronizados" grep -q "pane_synchronized" "$repo/tmux.conf"
 check "continuum-restore en off (restaura el servicio)" test "$(tmux -L "$sock" show -gv @continuum-restore)" = off
@@ -48,7 +41,6 @@ check "prefix w abre el selector de ventanas" grep -q 'tmux-windows' <<<"$(tmux 
 check "ruta actual en bind c" grep -q 'pane_current_path' <<<"$(tmux -L "$sock" list-keys -T prefix c)"
 tmux -L "$sock" kill-server 2>/dev/null
 
-# 3. install.sh: enlaza, respeta lo existente con copia y es idempotente
 echo "fichero real" >"$HOME/.tmux.conf"
 check "install.sh --no-plugins" "$repo/install.sh" --no-plugins
 check "~/.tmux.conf es un enlace al repo" test "$(readlink "$HOME/.tmux.conf")" = "$repo/tmux.conf"
@@ -57,16 +49,12 @@ check "scripts enlazados" test "$(readlink "$HOME/.local/bin/tmux-git")" = "$rep
 check "unidad de systemd enlazada" test "$(readlink "$HOME/.config/systemd/user/tmux.service")" = "$repo/systemd/tmux.service"
 check "segunda ejecución sin cambios" bash -c '! "$0" --no-plugins | grep -qE "^(enlazado|copia)"' "$repo/install.sh"
 
-# 3b. La unidad de systemd es válida (si systemd-analyze está disponible)
 if command -v systemd-analyze >/dev/null; then
-  # ExecStartPost y ExecStop apuntan a tmux-persist (%h/.local/bin), enlazado por install.sh arriba.
   check "systemd-analyze verify tmux.service" systemd-analyze --user verify "$repo/systemd/tmux.service"
 else
   echo "omit  systemd-analyze no está instalado"
 fi
 
-# 3c. tmux-persist: guarda y restaura sin pisar el último estado bueno con uno vacío.
-# Se simulan save.sh y restore.sh del plugin con marcadores; el servidor es el aislado (-L).
 scripts=$HOME/.tmux/plugins/tmux-resurrect/scripts
 mkdir -p "$scripts"
 printf '#!/bin/sh\ntouch "$HOME/saved"\n' >"$scripts/save.sh"
@@ -85,11 +73,8 @@ check "tmux-persist restore con servidor vacío restaura" bash -c 'rm -f "$HOME/
 check "tmux-persist sin argumento falla" bash -c '! "$0"' "$repo/bin/tmux-persist"
 tmux -L "$sock" kill-server 2>/dev/null
 
-# 4. Scripts de la barra
 check "tmux-working ignora un panel inválido" bash -c 'test -z "$("$0" x)"' "$repo/bin/tmux-working"
-# Pantallas reales de cada agente, trabajando y parado (capturadas con cada uno en marcha).
-# Un panel que solo imprime el texto sirve: el script lee el contenido, no el proceso.
-tw_check() { # tw_check <nombre> <si|no> <texto>
+tw_check() {
   local out
   tmux -L "$sock" new-session -d -s "tw$$" "printf '%b' '$3'; sleep 30"
   sleep 0.4

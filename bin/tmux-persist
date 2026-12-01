@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# Guardado y restauración de sesiones para tmux.service (tmux-resurrect).
-#   tmux-persist restore   restaura el último guardado si el servidor no tiene sesiones
-#   tmux-persist save      guarda el estado, salvo que el servidor esté vacío
-# Por qué existe: sin lingering el servicio nace y muere con cada sesión de login. Si se paraba
-# antes de restaurar, ExecStop guardaba un estado vacío, lo enlazaba como `last` y el siguiente
-# arranque restauraba la nada. Además, los scripts de resurrect sacan el socket de $TMUX, que
-# systemd no define (`tmux -S ''` y falla sin avisar): por eso van dentro de `tmux run-shell`.
-# Y el auto-restore de continuum se salta el arranque si ve otro
-# proceso `tmux` en ese instante; aquí el restore es explícito y no depende de eso.
 set -uo pipefail
 
 scripts=$HOME/.tmux/plugins/tmux-resurrect/scripts

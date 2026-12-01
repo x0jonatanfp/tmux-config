@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Métricas para la barra de estado de tmux: CPU, RAM y suma de discos, cada una con su
-# icono Nerd Font y un color según la carga (verde < 60 %, amarillo < 85 %, rojo >= 85 %).
-# Emite estilos #[...] de tmux, que tmux interpreta en la salida de #().
-# La CPU se calcula como delta de /proc/stat entre dos llamadas (tmux la llama cada
-# status-interval segundos); el estado previo se guarda en XDG_RUNTIME_DIR (tmpfs).
 set -u
 
 ICON_CPU=$''
@@ -11,7 +6,6 @@ ICON_RAM=$'\U000f035b'
 ICON_DISK=$'\U000f02ca'
 SEP='#[fg=colour240] │ '
 
-# Color de un porcentaje entero: verde, amarillo o rojo (paleta Dracula).
 level_color() {
   local pct=$1
   if ((pct >= 85)); then printf '#ff5555'
@@ -20,7 +14,6 @@ level_color() {
   fi
 }
 
-# Segmento: icono coloreado por nivel + valor en texto claro.
 segment() {
   local icon=$1 pct=$2 text=$3
   printf '#[fg=%s]%s #[fg=colour252]%s' "$(level_color "$pct")" "$icon" "$text"
@@ -44,12 +37,9 @@ if [[ -r "$state" ]]; then
 fi
 printf '%s %s\n' "$total" "$idle_all" > "$state"
 
-# RAM usada = total - disponible (sin contar caché liberable).
 read -r ram_pct ram_text < <(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2}
   END{printf "%d %.0f/%.0fG\n", 100*(t-a)/t, (t-a)/1048576, t/1048576}' /proc/meminfo)
 
-# Discos: suma usado/total de los sistemas de ficheros locales reales (/, /mnt/*), sin
-# tmpfs, squashfs (snaps), vfat (/boot/efi) ni /boot; cada dispositivo cuenta una vez.
 read -r disk_pct disk_text < <(df -B1 -l -x tmpfs -x devtmpfs -x squashfs -x efivarfs -x overlay -x vfat \
   --output=source,target,used,size 2>/dev/null |
   awk 'NR>1 && $2 !~ /^\/boot/ && !seen[$1]++ {u+=$3; t+=$4}

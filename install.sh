@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Instala la configuración de tmux con enlaces simbólicos al repo y clona los plugins de
-# persistencia (versiones fijadas). Idempotente: se puede ejecutar las veces que haga falta.
-# Si ya hay un fichero real en el destino, lo mueve a <destino>.bak-<fecha> antes de enlazar.
-#   ./install.sh            instala
-#   ./install.sh --no-plugins  enlaza sin clonar los plugins (sin red)
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -27,7 +22,6 @@ link() {
   echo "enlazado $dest -> $src"
 }
 
-# Clona el plugin en la versión fijada; si ya existe, solo comprueba que está en esa versión.
 plugin() {
   local name=$1 ref=$2 dir=$HOME/.tmux/plugins/$1
   if [[ ! -d $dir ]]; then
@@ -49,13 +43,8 @@ if [[ ${1:-} != --no-plugins ]]; then
   plugin tmux-continuum "$CONTINUUM_REF"
 fi
 
-# Arranque automático: se habilita (no se arranca ahora, para no tocar un servidor en marcha) y se
-# activa el lingering para que arranque en el boot.
-# Sin bus de usuario (ssh sin sesión, contenedor, pruebas) se omite.
 if systemctl --user daemon-reload 2>/dev/null; then
   systemctl --user enable tmux.service 2>&1 | sed 's/^/systemd   /'
-  # Lingering: sin él el servicio solo vive mientras haya una sesión de login y, tras un reinicio,
-  # no arranca hasta el primer login.
   loginctl enable-linger "$USER" 2>&1 | sed 's/^/linger    /'
 else
   echo "omitido  systemd de usuario no disponible: habilita tmux.service a mano"

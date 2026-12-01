@@ -1,15 +1,3 @@
-# Servidor de tmux de usuario: arranca al iniciar sesión y restaura las sesiones guardadas
-# por tmux-continuum sin tener que abrir tmux a mano.
-# - start-server carga ~/.tmux.conf; exit-empty off evita que el servidor, aún sin sesiones,
-#   se cierre antes de que el restore las cree.
-# - ExecStartPost restaura el último guardado de forma explícita (continuum-restore va en off:
-#   se saltaba el restore si veía otro proceso tmux en el arranque).
-# - ExecStop guarda el estado justo antes de parar, para no perder lo posterior al último
-#   guardado de continuum (cada 15 min); no guarda si el servidor está vacío, para no pisar el
-#   último estado bueno.
-# - Con lingering (`loginctl enable-linger`) arranca en el boot sin login y no se para al
-#   cerrar la última sesión.
-# - Parar el servicio guarda y luego cierra el servidor; al volver a arrancarlo se restaura todo.
 [Unit]
 Description=Servidor de tmux con restauración de sesiones
 

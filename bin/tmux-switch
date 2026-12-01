@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
-# Selector de sesiones tmux con fzf (se lanza en un popup con prefix f).
-# Lista las sesiones por orden alfabético (la actual marcada y con el cursor puesto en ella), filtra al escribir y muestra en la
-# vista previa el contenido del panel activo de la sesión seleccionada. Enter cambia a ella.
 set -euo pipefail
 
 current=$(tmux display-message -p '#S')
 
-# Una línea por sesión: nombre<TAB>texto visible. El nombre va en el primer campo
-# (oculto con --with-nth) para no depender del texto decorado al cambiar de sesión.
 list_sessions() {
   tmux list-sessions -F '#{session_name}	#{session_windows}	#{session_attached}' |
     sort |
@@ -22,7 +17,6 @@ list_sessions() {
 }
 
 sessions=$(list_sessions)
-# Posición (1-based) de la sesión actual para colocar el cursor ahí al abrir.
 pos=$(printf '%s\n' "$sessions" | awk -F '\t' -v cur="$current" '$1 == cur { print NR; exit }')
 
 selected=$(printf '%s\n' "$sessions" | fzf \

@@ -1,15 +1,8 @@
 #!/usr/bin/env bash
-# Selector de ventanas tmux con fzf (se lanza en un popup con prefix w).
-# Lista las ventanas de todas las sesiones (sesión:índice nombre, nº de paneles y ruta
-# del panel activo con ~), ordenadas por sesión e índice, con el cursor en la ventana
-# actual. Filtra al escribir y muestra en la vista previa el panel activo de la ventana
-# seleccionada. Enter cambia a ella.
 set -euo pipefail
 
 current=$(tmux display-message -p '#{session_name}:#{window_index}')
 
-# Una línea por ventana: destino<TAB>texto visible. El destino va en el primer campo
-# (oculto con --with-nth) para no depender del texto decorado al cambiar de ventana.
 list_windows() {
   tmux list-windows -a -F '#{session_name}	#{window_index}	#{window_name}	#{window_panes}	#{window_active}	#{session_attached}	#{pane_current_path}' |
     sort -t $'\t' -k1,1 -k2,2n |
@@ -27,7 +20,6 @@ list_windows() {
 }
 
 windows=$(list_windows)
-# Posición (1-based) de la ventana actual para colocar el cursor ahí al abrir.
 pos=$(printf '%s\n' "$windows" | awk -F '\t' -v cur="$current" '$1 == cur { print NR; exit }')
 
 selected=$(printf '%s\n' "$windows" | fzf \
