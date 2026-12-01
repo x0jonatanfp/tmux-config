@@ -10,7 +10,7 @@ Configuración de tmux y sus scripts auxiliares, versionada y desplegada con enl
 | --- | --- |
 | `tmux.conf` | Configuración completa (se enlaza como `~/.tmux.conf`). |
 | `bin/tmux-sysstat` | Segmento de la barra: CPU, RAM y disco con color por carga. |
-| `bin/tmux-git` | Segmento de la barra: rama y estado git de la ruta del panel. |
+| `bin/tmux-git` | Segmento de la barra: rama y estado git de la ruta del panel (`✓` limpio, `+` preparados, `~` modificados, `?` sin seguimiento, `!` conflictos, `⇡`/`⇣` por delante/detrás). |
 | `bin/tmux-switch` | Selector de sesiones con fzf en popup (`prefix s` / `prefix f`). |
 | `bin/tmux-windows` | Selector fzf de todas las ventanas de todas las sesiones, en popup (`prefix w`). |
 | `bin/tmux-working` | Segmento de la barra: `●` rosa en la ventana cuyo agente está trabajando (Claude Code, opencode, pi o freebuff). |

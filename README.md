@@ -10,7 +10,7 @@ A tmux configuration and its helper scripts, versioned and installed through sym
 | --- | --- |
 | `tmux.conf` | The full configuration (linked as `~/.tmux.conf`). |
 | `bin/tmux-sysstat` | Status bar segment: CPU, RAM and disk, colored by load. |
-| `bin/tmux-git` | Status bar segment: branch and git status of the pane's path. |
+| `bin/tmux-git` | Status bar segment: branch and git status of the pane's path (`✓` clean, `+` staged, `~` modified, `?` untracked, `!` conflicts, `⇡`/`⇣` ahead/behind). |
 | `bin/tmux-switch` | fzf session picker in a popup (`prefix s` / `prefix f`). |
 | `bin/tmux-windows` | fzf picker for every window of every session, in a popup (`prefix w`). |
 | `bin/tmux-working` | Status bar segment: pink `●` on a window whose agent is working (Claude Code, opencode, pi or freebuff). |

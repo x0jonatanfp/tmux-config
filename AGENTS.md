@@ -1,12 +1,12 @@
 # AGENTS.md
 
-tmux configuration (`tmux.conf`), its scripts (`bin/`) and the symlink installer (`install.sh`). Public repo. Docs are bilingual: `README.md` (English) and `README.es.md` (Spanish) must stay equivalent; code comments are in Spanish and explain the why.
+tmux configuration (`tmux.conf`), its scripts (`bin/`) and the symlink installer (`install.sh`). Public repo. Docs are bilingual: `README.md` (English) and `README.es.md` (Spanish) must stay equivalent. The code carries no comments at all: whatever needs explaining goes in a name, a test, `AGENTS.md` or the README.
 
 ## Commands
 
 - Install: `./install.sh` (or `./install.sh --no-plugins`).
 - Test: `tests/test.sh`. It uses a temporary `HOME` and an isolated tmux server (`-L`); it never touches the real configuration.
-- Release: `make release` (needs a clean tree). The version lives in `VERSION` and is computed from the commit types by `commit-and-tag-version`; never edit it by hand.
+- Release: `make release` (needs a clean tree). The version lives in `VERSION` and is computed from the commit types by `commit-and-tag-version` (`!` major, `feat` minor, `fix` patch, anything else nothing); never edit it by hand.
 - Reload in a live session: `tmux source-file ~/.tmux.conf` (or `prefix r`).
 
 ## Conventions
@@ -23,5 +23,8 @@ tmux configuration (`tmux.conf`), its scripts (`bin/`) and the symlink installer
 - Each window's icon is chosen by **name** (`claude*`, `*vim*`, `ssh*`): if something renames windows, the icon is lost.
 - The bar's pink `●` dot is `bin/tmux-working`, fed `#{pane_id}`: it greps the last lines of the pane for what each agent shows only while working (`esc to interrupt` in Claude Code, `esc interrupt` in opencode, `Working` between rules in pi, `working...` and the `Add to the current task` prompt in freebuff). Countdowns and clocks of an idle agent do not count. A new agent needs its marker added there and a fixture in `tests/test.sh`. `monitor-activity` and `monitor-silence` stay off on purpose. The bell style is set to the normal tab color; tmux's default is reverse video.
 - Persistence restores layout and paths, plus only the processes listed in `@resurrect-processes` (`claude` and `freebuff`, relaunched with `--continue`); the panes' `sudo su` is deliberately not restored. Resurrect only relaunches a pane if its index exists, so the `base-index`/`pane-base-index` settings must match the saved layout. Restore is done by `systemd/tmux.service` (user unit, enabled by `install.sh`, which also runs `loginctl enable-linger` so it starts at boot) through `bin/tmux-persist restore` in `ExecStartPost`; `@continuum-restore` stays `off` because continuum skips the restore when it sees another `tmux` process at startup. `tmux-persist save` (`ExecStop`) never saves an empty server: without lingering, a stop before the restore finished once overwrote `last` with an empty state.
+- Copy from inside goes through OSC 52 wrapped in a passthrough, so `allow-passthrough` must stay `on`: with the default `off` tmux dropped it and the app still said «Copied». `set-clipboard on` makes tmux take the request itself instead of forwarding it out. To revert: `allow-passthrough off` plus `set-clipboard external`.
+- The resurrect scripts read the socket from `$TMUX`, which systemd does not define (`tmux -S ''` fails silently), so `bin/tmux-persist` always calls them through `tmux run-shell`.
+- `extended-keys on` is required by pi; `escape-time 50` avoids the default 500 ms lag when leaving vi modes.
 - `bind c`, `%` and `"` are redefined with `-c "#{pane_current_path}"`; any other `split-window` or `new-window` binding must carry it too.
 - `VERSION` has no trailing newline on purpose: `commit-and-tag-version` reads it raw and a newline ends up in the tag name, which git rejects. Don't let an editor add one.
