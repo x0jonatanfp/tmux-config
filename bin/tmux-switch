@@ -11,7 +11,7 @@ list_sessions() {
     awk -F '\t' -v cur="$current" -v working="$working" '
       BEGIN { n = split(working, w, "\n"); for (i = 1; i <= n; i++) busy[w[i]] = 1 }
       {
-        attached = ($3 > 0) ? "\033[32m●\033[0m" : " "
+        attached = ($3 > 0) ? "\033[97m●\033[0m" : " "
         work = ($1 in busy) ? "\033[38;2;232;121;249m●\033[0m" : " "
         win = ($2 == 1) ? "1 ventana" : $2 " ventanas"
         line = sprintf("%s\t%s%s %-28s \033[90m%s\033[0m", $1, attached, work, $1, win)
