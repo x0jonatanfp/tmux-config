@@ -92,6 +92,12 @@ tw_check "freebuff trabajando" si ' working...\n│  ▍Add to the current task 
 tw_check "freebuff parado con cuenta atrás" no ' 3:24 left · 42.9K (4%)\n│  Enter a coding task or / for commands\n'
 tw_check "panel sin agente" no 'cultofskaro@void:~$ \n'
 check "tmux-working ignora un panel inválido" bash -c 'test -z "$("$0" x)"' "$repo/bin/tmux-working"
+tmux -L "$sock" new-session -d -s busy "printf '%b' ' working...\n│  ▍Add to the current task\n'; sleep 30"
+tmux -L "$sock" new-session -d -s idle "printf '%b' 'cultofskaro@void:~$ \n'; sleep 30"
+sleep 0.4
+targets=$(TMUX="$(tmux -L "$sock" display -p '#{socket_path},0,0')" "$repo/bin/tmux-working" --targets)
+check "tmux-working --targets lista la ventana con agente trabajando" test "$targets" = "busy:1"
+tmux -L "$sock" kill-server 2>/dev/null
 check "tmux-sysstat imprime CPU, RAM y disco" bash -c '"$0" >/dev/null; test "$("$0" | grep -o "│" | wc -l)" = 2' "$repo/bin/tmux-sysstat"
 git init -q "$tmp/repo" && git -C "$tmp/repo" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
 check "tmux-git en repo limpio muestra ✓" bash -c '"$0" "$1" | grep -q "✓"' "$repo/bin/tmux-git" "$tmp/repo"

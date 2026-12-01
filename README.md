@@ -11,9 +11,9 @@ A tmux configuration and its helper scripts, versioned and installed through sym
 | `tmux.conf` | The full configuration (linked as `~/.tmux.conf`). |
 | `bin/tmux-sysstat` | Status bar segment: CPU, RAM and disk, colored by load. |
 | `bin/tmux-git` | Status bar segment: branch and git status of the pane's path (`✓` clean, `+` staged, `~` modified, `?` untracked, `!` conflicts, `⇡`/`⇣` ahead/behind). |
-| `bin/tmux-switch` | fzf session picker in a popup (`prefix s` / `prefix f`). |
-| `bin/tmux-windows` | fzf picker for every window of every session, in a popup (`prefix w`). |
-| `bin/tmux-working` | Status bar segment: pink `●` on a window whose agent is working (Claude Code, opencode, pi or freebuff). |
+| `bin/tmux-switch` | fzf session picker in a popup (`prefix s` / `prefix f`). A pink `●` marks the sessions with an agent working. |
+| `bin/tmux-windows` | fzf picker for every window of every session, in a popup (`prefix w`). A pink `●` marks the windows with an agent working. |
+| `bin/tmux-working` | Status bar segment: pink `●` on a window whose agent is working (Claude Code, opencode, pi or freebuff). With `--targets` it lists the `session:window` of every working pane, which the two pickers use. |
 | `install.sh` | Creates the links, clones the persistence plugins and enables the systemd user service. |
 | `systemd/tmux.service` | User service that starts the tmux server at boot and restores the saved sessions. |
 | `bin/tmux-persist` | Used by the service: restores the last save on start and saves on stop, unless the server is empty. |

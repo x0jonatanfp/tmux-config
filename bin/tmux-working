@@ -1,8 +1,19 @@
 #!/usr/bin/env bash
 set -u
+
+is_working() {
+  tmux capture-pane -p -t "$1" 2>/dev/null | grep -av '^[[:space:]]*$' | tail -12 \
+    | grep -aqE 'esc (to )?interrupt|[[:space:]]Working[[:space:]]+─|^[[:space:]]*working\.\.\.|Add to the current task'
+}
+
+if [[ ${1:-} == --targets ]]; then
+  tmux list-panes -a -F '#{pane_id} #{session_name}:#{window_index}' | while read -r pane target; do
+    is_working "$pane" && echo "$target"
+  done | sort -u
+  exit 0
+fi
+
 pane=${1:-}
 [[ $pane =~ ^%[0-9]+$ ]] || exit 0
-if tmux capture-pane -p -t "$pane" 2>/dev/null | grep -av '^[[:space:]]*$' | tail -12 \
-  | grep -aqE 'esc (to )?interrupt|[[:space:]]Working[[:space:]]+─|^[[:space:]]*working\.\.\.|Add to the current task'; then
-  printf '#[fg=#e879f9] ●'
-fi
+is_working "$pane" && printf '#[fg=#e879f9] ●'
+exit 0

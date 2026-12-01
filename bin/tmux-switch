@@ -3,14 +3,18 @@ set -euo pipefail
 
 current=$(tmux display-message -p '#S')
 
+working=$(~/.local/bin/tmux-working --targets | cut -d: -f1 | sort -u)
+
 list_sessions() {
   tmux list-sessions -F '#{session_name}	#{session_windows}	#{session_attached}' |
     sort |
-    awk -F '\t' -v cur="$current" '
+    awk -F '\t' -v cur="$current" -v working="$working" '
+      BEGIN { n = split(working, w, "\n"); for (i = 1; i <= n; i++) busy[w[i]] = 1 }
       {
         attached = ($3 > 0) ? "\033[32m●\033[0m" : " "
+        work = ($1 in busy) ? "\033[38;2;232;121;249m●\033[0m" : " "
         win = ($2 == 1) ? "1 ventana" : $2 " ventanas"
-        line = sprintf("%s\t%s %-28s \033[90m%s\033[0m", $1, attached, $1, win)
+        line = sprintf("%s\t%s%s %-28s \033[90m%s\033[0m", $1, attached, work, $1, win)
         if ($1 == cur) line = line " \033[38;2;232;121;249m(actual)\033[0m"
         print line
       }'
@@ -24,7 +28,7 @@ selected=$(printf '%s\n' "$sessions" | fzf \
   --ansi --delimiter '\t' --with-nth 2 \
   --reverse --cycle --info inline-right \
   --prompt ' sesión › ' --pointer '▶' --marker '✓' \
-  --header 'Enter: ir · Esc: salir' \
+  --header 'Enter: ir · Esc: salir · rosa: agente trabajando' \
   --color 'fg:252,bg:-1,hl:#f1fa8c,fg+:232,bg+:#f0abfc,hl+:#86198f,pointer:#86198f,prompt:#e879f9,info:240,header:240,border:#e879f9,label:#e879f9' \
   --border rounded --border-label ' tmux ' \
   --preview 'tmux capture-pane -ep -t {1}: | tail -n "$FZF_PREVIEW_LINES"' \

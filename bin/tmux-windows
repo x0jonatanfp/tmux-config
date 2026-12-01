@@ -3,17 +3,21 @@ set -euo pipefail
 
 current=$(tmux display-message -p '#{session_name}:#{window_index}')
 
+working=$(~/.local/bin/tmux-working --targets)
+
 list_windows() {
   tmux list-windows -a -F '#{session_name}	#{window_index}	#{window_name}	#{window_panes}	#{window_active}	#{session_attached}	#{pane_current_path}' |
     sort -t $'\t' -k1,1 -k2,2n |
-    awk -F '\t' -v cur="$current" -v home="$HOME" '
+    awk -F '\t' -v cur="$current" -v home="$HOME" -v working="$working" '
+      BEGIN { n = split(working, w, "\n"); for (i = 1; i <= n; i++) busy[w[i]] = 1 }
       {
         target = $1 ":" $2
         path = $7
         if (index(path, home) == 1) path = "~" substr(path, length(home) + 1)
         dot = ($5 == 1 && $6 > 0) ? "\033[32m●\033[0m" : " "
+        work = (target in busy) ? "\033[38;2;232;121;249m●\033[0m" : " "
         panes = ($4 == 1) ? "" : sprintf(" \033[90m%s paneles\033[0m", $4)
-        line = sprintf("%s\t%s %-16s %-24s%s \033[90m%s\033[0m", target, dot, $1, $3, panes, path)
+        line = sprintf("%s\t%s%s %-16s %-24s%s \033[90m%s\033[0m", target, dot, work, $1, $3, panes, path)
         if (target == cur) line = line " \033[38;2;232;121;249m(actual)\033[0m"
         print line
       }'
@@ -27,7 +31,7 @@ selected=$(printf '%s\n' "$windows" | fzf \
   --ansi --delimiter '\t' --with-nth 2 \
   --reverse --cycle --info inline-right \
   --prompt ' ventana › ' --pointer '▶' --marker '✓' \
-  --header 'Enter: ir · Esc: salir' \
+  --header 'Enter: ir · Esc: salir · rosa: agente trabajando' \
   --color 'fg:252,bg:-1,hl:#f1fa8c,fg+:232,bg+:#f0abfc,hl+:#86198f,pointer:#86198f,prompt:#e879f9,info:240,header:240,border:#e879f9,label:#e879f9' \
   --border rounded --border-label ' tmux ' \
   --preview 'tmux capture-pane -ep -t {1} | tail -n "$FZF_PREVIEW_LINES"' \
