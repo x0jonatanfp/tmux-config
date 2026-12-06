@@ -13,7 +13,12 @@ if [[ ${1:-} == --targets ]]; then
   exit 0
 fi
 
-pane=${1:-}
-[[ $pane =~ ^%[0-9]+$ ]] || exit 0
-is_working "$pane" && printf '#[fg=#e879f9] ●'
+window=${1:-}
+[[ $window =~ ^@[0-9]+$ ]] || exit 0
+for pane in $(tmux list-panes -t "$window" -F '#{pane_id}' 2>/dev/null); do
+  if is_working "$pane"; then
+    printf '#[fg=#e879f9] ●'
+    break
+  fi
+done
 exit 0

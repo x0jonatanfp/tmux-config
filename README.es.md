@@ -13,7 +13,7 @@ Configuración de tmux y sus scripts auxiliares, versionada y desplegada con enl
 | `bin/tmux-git` | Segmento de la barra: rama y estado git de la ruta del panel (`✓` limpio, `+` preparados, `~` modificados, `?` sin seguimiento, `!` conflictos, `⇡`/`⇣` por delante/detrás). |
 | `bin/tmux-switch` | Selector de sesiones con fzf en popup (`prefix s` / `prefix f`). Un `●` rosa marca las sesiones con un agente trabajando. |
 | `bin/tmux-windows` | Selector fzf de todas las ventanas de todas las sesiones, en popup (`prefix w`). Un `●` rosa marca las ventanas con un agente trabajando. |
-| `bin/tmux-working` | Segmento de la barra: `●` rosa en la ventana cuyo agente está trabajando (Claude Code, opencode, pi o freebuff). Con `--targets` lista el `sesión:ventana` de cada panel que trabaja, que usan los dos selectores. |
+| `bin/tmux-working` | Segmento de la barra: `●` rosa en la ventana cuyo agente está trabajando (Claude Code, Codex, opencode, pi o freebuff) en cualquiera de sus paneles. Con `--targets` lista el `sesión:ventana` de cada panel que trabaja, que usan los dos selectores. |
 | `install.sh` | Crea los enlaces, clona los plugins de persistencia y habilita el servicio de systemd de usuario. |
 | `systemd/tmux.service` | Servicio de usuario que arranca el servidor de tmux en el boot y restaura las sesiones guardadas. |
 | `bin/tmux-persist` | Lo usa el servicio: restaura el último guardado al arrancar y guarda al parar, salvo que el servidor esté vacío. |

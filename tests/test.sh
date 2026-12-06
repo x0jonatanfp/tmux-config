@@ -73,17 +73,18 @@ check "tmux-persist restore con servidor vacío restaura" bash -c 'rm -f "$HOME/
 check "tmux-persist sin argumento falla" bash -c '! "$0"' "$repo/bin/tmux-persist"
 tmux -L "$sock" kill-server 2>/dev/null
 
-check "tmux-working ignora un panel inválido" bash -c 'test -z "$("$0" x)"' "$repo/bin/tmux-working"
 tw_check() {
   local out
   tmux -L "$sock" new-session -d -s "tw$$" "printf '%b' '$3'; sleep 30"
   sleep 0.4
-  out=$(TMUX="$(tmux -L "$sock" display -p '#{socket_path},0,0')" "$repo/bin/tmux-working" "$(tmux -L "$sock" display -p -t "tw$$" '#{pane_id}')")
+  out=$(TMUX="$(tmux -L "$sock" display -p '#{socket_path},0,0')" "$repo/bin/tmux-working" "$(tmux -L "$sock" display -p -t "tw$$" '#{window_id}')")
   tmux -L "$sock" kill-session -t "tw$$" 2>/dev/null
   if [[ $2 = si ]]; then check "tmux-working: $1" test -n "$out"; else check "tmux-working: $1" test -z "$out"; fi
 }
 tw_check "claude trabajando" si '* Actualizing... (4s)\n  esc to interrupt\n'
 tw_check "claude parado" no '  ? for shortcuts\n'
+tw_check "codex trabajando" si '• Assessing trigger lock overhead (5m 19s • esc to interrupt)\n'
+tw_check "codex esperando aprobación" no '  Press enter to confirm or esc to cancel\n'
 tw_check "opencode trabajando" si '   ■■■⬝⬝⬝⬝⬝ esc interrupt\n'
 tw_check "opencode parado" no '  Build · Big Pickle OpenCode\n'
 tw_check "pi trabajando" si '── ⠧ Working ───────\n'
@@ -91,7 +92,13 @@ tw_check "pi parado" no '🧠 probe · ready\n'
 tw_check "freebuff trabajando" si ' working...\n│  ▍Add to the current task (/ for commands)\n'
 tw_check "freebuff parado con cuenta atrás" no ' 3:24 left · 42.9K (4%)\n│  Enter a coding task or / for commands\n'
 tw_check "panel sin agente" no 'cultofskaro@void:~$ \n'
-check "tmux-working ignora un panel inválido" bash -c 'test -z "$("$0" x)"' "$repo/bin/tmux-working"
+check "tmux-working ignora una ventana inválida" bash -c 'test -z "$("$0" x)"' "$repo/bin/tmux-working"
+tmux -L "$sock" new-session -d -s twin "sleep 30"
+tmux -L "$sock" split-window -d -t twin "printf '%b' ' working...\n│  ▍Add to the current task\n'; sleep 30"
+sleep 0.4
+out=$(TMUX="$(tmux -L "$sock" display -p '#{socket_path},0,0')" "$repo/bin/tmux-working" "$(tmux -L "$sock" display -p -t twin '#{window_id}')")
+check "tmux-working detecta un agente en un panel no activo de la ventana" test -n "$out"
+tmux -L "$sock" kill-session -t twin
 tmux -L "$sock" new-session -d -s busy "printf '%b' ' working...\n│  ▍Add to the current task\n'; sleep 30"
 tmux -L "$sock" new-session -d -s idle "printf '%b' 'cultofskaro@void:~$ \n'; sleep 30"
 sleep 0.4
