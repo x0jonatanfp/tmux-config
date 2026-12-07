@@ -3,7 +3,7 @@ set -u
 
 is_working() {
   tmux capture-pane -p -t "$1" 2>/dev/null | grep -av '^[[:space:]]*$' | tail -12 \
-    | grep -aqE 'esc (to )?interrupt|[[:space:]]Working[[:space:]]+─|^[[:space:]]*working\.\.\.|Add to the current task'
+    | grep -aqE '(^|[[:space:]·•■⬝])esc (to )?interrupt\)?[[:space:]]*$|[[:space:]]Working[[:space:]]+─|^[[:space:]]*working\.\.\.|Add to the current task'
 }
 
 if [[ ${1:-} == --targets ]]; then

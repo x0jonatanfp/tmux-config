@@ -84,6 +84,8 @@ tw_check() {
 tw_check "claude trabajando" si '* Actualizing... (4s)\n  esc to interrupt\n'
 tw_check "claude parado" no '  ? for shortcuts\n'
 tw_check "codex trabajando" si '• Assessing trigger lock overhead (5m 19s • esc to interrupt)\n'
+tw_check "texto que cita esc to interrupt" no 'Detectaba (`esc to interrupt`) y tambien esc to interrupt, en prosa.\n'
+tw_check "claude trabajando con pie de permisos" si '  ⏵⏵ bypass permissions on (shift+tab to cycle) · esc to interrupt\n'
 tw_check "codex esperando aprobación" no '  Press enter to confirm or esc to cancel\n'
 tw_check "opencode trabajando" si '   ■■■⬝⬝⬝⬝⬝ esc interrupt\n'
 tw_check "opencode parado" no '  Build · Big Pickle OpenCode\n'
