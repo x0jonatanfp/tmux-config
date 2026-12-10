@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.6.0](https://github.com/x0jonatanfp/tmux-config/compare/v1.5.1...v1.6.0) (2026-12-10)
+
+### Features
+
+* el punto rosa sale también con shells o monitores en segundo plano ([9d2e747](https://github.com/x0jonatanfp/tmux-config/commit/9d2e74769ec886dc43567399625200829ab6db5d))
+* los selectores de sesiones y ventanas marcan con un punto rosa los agentes que trabajan ([6bc9395](https://github.com/x0jonatanfp/tmux-config/commit/6bc939530a4bec772beade9f9839a32081723c4b))
+
+### Bug Fixes
+
+* el punto de la sesión o ventana actual pasa a blanco en los selectores ([b6ae71a](https://github.com/x0jonatanfp/tmux-config/commit/b6ae71a212084a0e04595c592a1852b4672e5d07))
+* el punto rosa vuelve a salir cuando el pie de Claude Code añade avisos ([66bbd2a](https://github.com/x0jonatanfp/tmux-config/commit/66bbd2a5c4baf1678ed27623b0026dd91d716111))
+* el punto rosa ya no salta por texto que cita «esc to interrupt» ([9b0d1ba](https://github.com/x0jonatanfp/tmux-config/commit/9b0d1baf5d67db315fc206d484214c4ce21f32a2))
+* la barra marca el punto rosa si trabaja cualquier panel de la ventana ([eed602b](https://github.com/x0jonatanfp/tmux-config/commit/eed602b385d5264b32eeb3219e0ead73f4f4fa42))
+* **persist:** un reinicio ya no pisa el último guardado con las sesiones a medio cerrar ([8af550b](https://github.com/x0jonatanfp/tmux-config/commit/8af550bf1eaa4d866e3035bab1f4162a52b9f20e))
+
 ## [1.5.1](https://github.com/x0jonatanfp/tmux-config/compare/v1.5.0...v1.5.1) (2026-11-29)
 
 ### Bug Fixes
