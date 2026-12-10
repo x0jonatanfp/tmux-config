@@ -5,7 +5,6 @@ Description=Servidor de tmux con restauración de sesiones
 Type=forking
 ExecStart=/usr/bin/env tmux start-server \; set -g exit-empty off
 ExecStartPost=%h/.local/bin/tmux-persist restore
-ExecStop=%h/.local/bin/tmux-persist save
 
 [Install]
 WantedBy=default.target

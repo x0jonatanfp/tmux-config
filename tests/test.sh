@@ -55,18 +55,17 @@ else
   echo "omit  systemd-analyze no está instalado"
 fi
 
+check "tmux.service no guarda al parar" bash -c '! grep -q "^ExecStop" "$0"' "$repo/systemd/tmux.service"
+
 scripts=$HOME/.tmux/plugins/tmux-resurrect/scripts
 mkdir -p "$scripts"
-printf '#!/bin/sh\ntouch "$HOME/saved"\n' >"$scripts/save.sh"
 printf '#!/bin/sh\ntouch "$HOME/restored"\n' >"$scripts/restore.sh"
 chmod +x "$scripts"/*.sh
 tp() { TMUX="$(tmux -L "$sock" display -p '#{socket_path},0,0')" "$repo/bin/tmux-persist" "$@"; }
 export -f tp
 export sock repo
 tmux -L "$sock" -f /dev/null start-server \; set -g exit-empty off
-check "tmux-persist save con servidor vacío no guarda" bash -c 'rm -f "$HOME/saved"; tp save; test ! -e "$HOME/saved"'
 tmux -L "$sock" new-session -d -s persist
-check "tmux-persist save con sesiones guarda" bash -c 'rm -f "$HOME/saved"; tp save; test -e "$HOME/saved"'
 check "tmux-persist restore con sesiones no restaura" bash -c 'rm -f "$HOME/restored"; tp restore; test ! -e "$HOME/restored"'
 tmux -L "$sock" kill-session -t persist
 check "tmux-persist restore con servidor vacío restaura" bash -c 'rm -f "$HOME/restored"; tp restore; test -e "$HOME/restored"'

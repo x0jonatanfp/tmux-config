@@ -11,15 +11,8 @@ case ${1:-} in
     fi
     exec tmux run-shell "$scripts/restore.sh"
     ;;
-  save)
-    if [[ -z $(tmux list-panes -a 2>/dev/null) ]]; then
-      echo "tmux-persist: servidor vacío, se conserva el último guardado" >&2
-      exit 0
-    fi
-    exec tmux run-shell "$scripts/save.sh"
-    ;;
   *)
-    echo "uso: tmux-persist restore|save" >&2
+    echo "uso: tmux-persist restore" >&2
     exit 2
     ;;
 esac

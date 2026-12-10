@@ -16,7 +16,7 @@ A tmux configuration and its helper scripts, versioned and installed through sym
 | `bin/tmux-working` | Status bar segment: pink `●` on a window whose agent is working (Claude Code, Codex, opencode, pi or freebuff) in any of its panes, or a Claude Code with background shells or monitors. With `--targets` it lists the `session:window` of every working pane, which the two pickers use. |
 | `install.sh` | Creates the links, clones the persistence plugins and enables the systemd user service. |
 | `systemd/tmux.service` | User service that starts the tmux server at boot and restores the saved sessions. |
-| `bin/tmux-persist` | Used by the service: restores the last save on start and saves on stop, unless the server is empty. |
+| `bin/tmux-persist` | Used by the service: restores the last save on start. |
 | `tests/test.sh` | Tests that do not touch your real configuration. |
 
 ## Requirements
@@ -51,7 +51,7 @@ Custom keys (the prefix is the default one, `Ctrl-b`):
 
 `tmux-resurrect` and `tmux-continuum` (versions pinned in `install.sh`) save your sessions every 15 minutes, and the service restores them when the tmux server starts. Sessions, windows, panes and paths come back. **Processes do not come back**, except the agents: `claude` and `freebuff` are relaunched with `--continue` in the pane's path, so they pick up their last conversation. Anything else that was running has to be started again.
 
-`install.sh` enables a systemd user service (`tmux.service`) and turns on lingering (`loginctl enable-linger`), so the server starts at boot, without any login, and restores the sessions; you never have to start tmux by hand first. Stopping the service saves the state and then closes the server, but an empty server never overwrites the last good save (`bin/tmux-persist`). Restore is explicit in the service (`@continuum-restore` is off): continuum skipped it when it saw another `tmux` process at startup. Where there is no user systemd the install skips this step and prints a notice; enable the service by hand then.
+`install.sh` enables a systemd user service (`tmux.service`) and turns on lingering (`loginctl enable-linger`), so the server starts at boot, without any login, and restores the sessions; you never have to start tmux by hand first. Nothing is saved when the service stops: on shutdown the agents die at the same time as the server, and that half-dead state would overwrite the last good save. A reboot therefore brings back the last periodic save, so changes made since then are lost. Periodic saves only happen while a client is attached, because continuum runs them from the status bar. Restore is explicit in the service (`@continuum-restore` is off): continuum skipped it when it saw another `tmux` process at startup. Where there is no user systemd the install skips this step and prints a notice; enable the service by hand then.
 
 ## Versioning
 

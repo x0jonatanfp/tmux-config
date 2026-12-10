@@ -16,7 +16,7 @@ Configuración de tmux y sus scripts auxiliares, versionada y desplegada con enl
 | `bin/tmux-working` | Segmento de la barra: `●` rosa en la ventana cuyo agente está trabajando (Claude Code, Codex, opencode, pi o freebuff) en cualquiera de sus paneles, o un Claude Code con shells o monitores en segundo plano. Con `--targets` lista el `sesión:ventana` de cada panel que trabaja, que usan los dos selectores. |
 | `install.sh` | Crea los enlaces, clona los plugins de persistencia y habilita el servicio de systemd de usuario. |
 | `systemd/tmux.service` | Servicio de usuario que arranca el servidor de tmux en el boot y restaura las sesiones guardadas. |
-| `bin/tmux-persist` | Lo usa el servicio: restaura el último guardado al arrancar y guarda al parar, salvo que el servidor esté vacío. |
+| `bin/tmux-persist` | Lo usa el servicio: restaura el último guardado al arrancar. |
 | `tests/test.sh` | Pruebas sin tocar la configuración real. |
 
 ## Requisitos
@@ -51,7 +51,7 @@ Teclas propias (el prefijo es el de siempre, `Ctrl-b`):
 
 `tmux-resurrect` y `tmux-continuum` (versiones fijadas en `install.sh`) guardan las sesiones cada 15 minutos, y el servicio las restaura cuando arranca el servidor de tmux. Se recuperan sesiones, ventanas, paneles y rutas. **Los procesos no vuelven**, salvo los agentes: `claude` y `freebuff` se relanzan con `--continue` en la ruta del panel y retoman su última conversación. Cualquier otra cosa que estuviera corriendo hay que relanzarla.
 
-`install.sh` habilita un servicio de systemd de usuario (`tmux.service`) y activa el lingering (`loginctl enable-linger`), así que el servidor arranca en el boot, sin login, y restaura las sesiones; no hace falta abrir tmux a mano antes. Parar el servicio guarda el estado y después cierra el servidor, pero un servidor vacío nunca pisa el último guardado bueno (`bin/tmux-persist`). El restore es explícito en el servicio (`@continuum-restore` en off): continuum se lo saltaba si veía otro proceso `tmux` en el arranque. Donde no haya systemd de usuario, la instalación omite este paso y avisa; entonces se habilita el servicio a mano.
+`install.sh` habilita un servicio de systemd de usuario (`tmux.service`) y activa el lingering (`loginctl enable-linger`), así que el servidor arranca en el boot, sin login, y restaura las sesiones; no hace falta abrir tmux a mano antes. Al parar el servicio no se guarda nada: en un apagado los agentes mueren a la vez que el servidor, y ese estado a medias pisaría el último guardado bueno. Por tanto, un reinicio recupera el último guardado periódico y se pierde lo cambiado después. Los guardados periódicos solo ocurren con algún cliente conectado, porque continuum los lanza desde la barra de estado. El restore es explícito en el servicio (`@continuum-restore` en off): continuum se lo saltaba si veía otro proceso `tmux` en el arranque. Donde no haya systemd de usuario, la instalación omite este paso y avisa; entonces se habilita el servicio a mano.
 
 ## Versiones
 
