@@ -45,6 +45,8 @@ Teclas propias (el prefijo es el de siempre, `Ctrl-b`):
 | `prefix S` | Árbol clásico de sesiones. |
 | `prefix r` | Recarga la configuración. |
 
+Un clic en la píldora con el nombre de la sesión (a la izquierda de la barra) abre un menú para manejar tmux con el ratón: cambiar, crear, renombrar o cerrar sesiones y ventanas, mover ventanas, dividir, ampliar, sincronizar o cerrar paneles, recargar la configuración y desconectar. Cerrar pide confirmación; la confirmación y los nombres se teclean. Si el terminal es demasiado bajo para el menú entero, tmux no lo muestra.
+
 `prefix c`, `prefix %` y `prefix "` no cambian, pero ahora abren la ventana o el panel en la ruta del panel actual.
 
 ## Persistencia

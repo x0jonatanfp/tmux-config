@@ -45,6 +45,8 @@ Custom keys (the prefix is the default one, `Ctrl-b`):
 | `prefix S` | Classic session tree. |
 | `prefix r` | Reload the configuration. |
 
+Clicking the session name pill (left of the status bar) opens a menu to drive tmux with the mouse: switch, create, rename or close sessions and windows, move windows, split, zoom, sync or close panes, reload the configuration and detach. Closing asks for confirmation; the confirmation and the names are typed. If the terminal is too short for the whole menu, tmux does not show it. Menu entries are in Spanish.
+
 `prefix c`, `prefix %` and `prefix "` keep their meaning, but now open the window or pane in the current pane's path.
 
 ## Persistence

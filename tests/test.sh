@@ -38,6 +38,9 @@ check "continuum-restore en off (restaura el servicio)" test "$(tmux -L "$sock" 
 check "claude se restaura con --continue" grep -q 'claude->claude --continue' <<<"$(tmux -L "$sock" show -gv @resurrect-processes)"
 check "freebuff se restaura con --continue" grep -q 'freebuff->freebuff --continue' <<<"$(tmux -L "$sock" show -gv @resurrect-processes)"
 check "prefix w abre el selector de ventanas" grep -q 'tmux-windows' <<<"$(tmux -L "$sock" list-keys -T prefix w)"
+menu=$(tmux -L "$sock" list-keys -T root MouseDown1StatusLeft)
+check "clic en la píldora de la sesión abre el menú" grep -q 'display-menu' <<<"$menu"
+check "el menú confirma antes de cerrar sesión, ventana y panel" test "$(grep -o 'confirm-before' <<<"$menu" | wc -l)" = 3
 check "ruta actual en bind c" grep -q 'pane_current_path' <<<"$(tmux -L "$sock" list-keys -T prefix c)"
 tmux -L "$sock" kill-server 2>/dev/null
 
