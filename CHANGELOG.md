@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.7.0](https://github.com/x0jonatanfp/tmux-config/compare/v1.6.0...v1.7.0) (2026-12-16)
+
+### Features
+
+* **tmux:** un clic en la píldora de la sesión abre un menú para manejar tmux con el ratón ([e0a2e82](https://github.com/x0jonatanfp/tmux-config/commit/e0a2e82e5e88ebe3d8c089255f4e4e406e959722))
+
 ## [1.6.0](https://github.com/x0jonatanfp/tmux-config/compare/v1.5.1...v1.6.0) (2026-12-10)
 
 ### Features
