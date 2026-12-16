@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.7.1](https://github.com/x0jonatanfp/tmux-config/compare/v1.7.0...v1.7.1) (2026-12-16)
+
+### Bug Fixes
+
+* **persist:** las sesiones se siguen guardando tras recargar la configuración y sin clientes conectados ([3cca180](https://github.com/x0jonatanfp/tmux-config/commit/3cca18062b2dcdb34ea169932a5fd0b4a504b33d))
+
 ## [1.7.0](https://github.com/x0jonatanfp/tmux-config/compare/v1.6.0...v1.7.0) (2026-12-16)
 
 ### Features
