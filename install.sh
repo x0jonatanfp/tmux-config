@@ -5,7 +5,6 @@ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 stamp=$(date +%Y%m%d-%H%M%S)
 
 RESURRECT_REF=v4.0.0
-CONTINUUM_REF=v3.1.0
 
 link() {
   local src=$1 dest=$2
@@ -40,7 +39,6 @@ done
 
 if [[ ${1:-} != --no-plugins ]]; then
   plugin tmux-resurrect "$RESURRECT_REF"
-  plugin tmux-continuum "$CONTINUUM_REF"
 fi
 
 if systemctl --user daemon-reload 2>/dev/null; then

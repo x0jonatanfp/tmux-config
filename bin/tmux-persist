@@ -11,8 +11,18 @@ case ${1:-} in
     fi
     exec tmux run-shell "$scripts/restore.sh"
     ;;
+  autosave)
+    socket=$(tmux display -p '#{socket_path}')
+    [[ ${socket##*/} == default ]] || exit 0
+    exec 9>"$socket.autosave.lock"
+    flock -n 9 || exit 0
+    while sleep "${TMUX_PERSIST_INTERVAL:-900}" 9>&-; do
+      sessions=$(tmux -S "$socket" list-sessions 2>/dev/null) || exit 0
+      [[ -z $sessions ]] || "$scripts/save.sh" quiet >/dev/null 9>&-
+    done
+    ;;
   *)
-    echo "uso: tmux-persist restore" >&2
+    echo "uso: tmux-persist restore|autosave" >&2
     exit 2
     ;;
 esac

@@ -34,7 +34,6 @@ check "terminal-features con RGB" grep -q 'RGB' <<<"$(tmux -L "$sock" show -s te
 check "paleta fucsia sin restos del rosa antiguo" bash -c '! grep -qiE "#ff6fb5|#ffa6d2|#ff79c6|#9d2c6b" "$0" "$1" "$2"' "$repo/tmux.conf" "$repo/bin/tmux-git" "$repo/bin/tmux-switch" "$repo/bin/tmux-windows"
 check "barra: iconos de sesión, prefijo y reloj" bash -c 'for g in "\xef\x92\x89" "\xef\x84\x9c" "\xef\x80\x97"; do grep -q "$(printf "$g")" "$0" || exit 1; done' "$repo/tmux.conf"
 check "barra: marca de paneles sincronizados" grep -q "pane_synchronized" "$repo/tmux.conf"
-check "continuum-restore en off (restaura el servicio)" test "$(tmux -L "$sock" show -gv @continuum-restore)" = off
 check "claude se restaura con --continue" grep -q 'claude->claude --continue' <<<"$(tmux -L "$sock" show -gv @resurrect-processes)"
 check "freebuff se restaura con --continue" grep -q 'freebuff->freebuff --continue' <<<"$(tmux -L "$sock" show -gv @resurrect-processes)"
 check "prefix w abre el selector de ventanas" grep -q 'tmux-windows' <<<"$(tmux -L "$sock" list-keys -T prefix w)"
@@ -62,6 +61,7 @@ check "tmux.service no guarda al parar" bash -c '! grep -q "^ExecStop" "$0"' "$r
 
 scripts=$HOME/.tmux/plugins/tmux-resurrect/scripts
 mkdir -p "$scripts"
+printf '#!/bin/sh\necho "$PPID" >>"$HOME/saves"\n' >"$scripts/save.sh"
 printf '#!/bin/sh\ntouch "$HOME/restored"\n' >"$scripts/restore.sh"
 chmod +x "$scripts"/*.sh
 tp() { TMUX="$(tmux -L "$sock" display -p '#{socket_path},0,0')" "$repo/bin/tmux-persist" "$@"; }
@@ -73,6 +73,34 @@ check "tmux-persist restore con sesiones no restaura" bash -c 'rm -f "$HOME/rest
 tmux -L "$sock" kill-session -t persist
 check "tmux-persist restore con servidor vacío restaura" bash -c 'rm -f "$HOME/restored"; tp restore; test -e "$HOME/restored"'
 check "tmux-persist sin argumento falla" bash -c '! "$0"' "$repo/bin/tmux-persist"
+tmux -L "$sock" kill-server 2>/dev/null
+
+auto() { env -u TMUX TMUX_TMPDIR="$tmp" tmux -L default "$@"; }
+saves_again() {
+  rm -f "$HOME/saves"
+  sleep 0.7
+  test -s "$HOME/saves"
+}
+TMUX_PERSIST_INTERVAL=0.2 auto -f "$HOME/.tmux.conf" new-session -d -s auto "sleep 30" >/dev/null 2>&1
+check "autoguardado sin ningún cliente conectado" saves_again
+auto source-file "$HOME/.tmux.conf" >/dev/null 2>&1
+check "autoguardado sigue tras recargar la configuración" saves_again
+check "recargar no duplica el autoguardado" test "$(sort -u "$HOME/saves" | wc -l)" = 1
+auto kill-session -t auto
+auto set -g exit-empty off 2>/dev/null
+auto kill-server 2>/dev/null
+rm -f "$HOME/saves"
+sleep 0.5
+check "autoguardado para con el servidor" test ! -e "$HOME/saves"
+TMUX_PERSIST_INTERVAL=0.2 auto -f /dev/null start-server \; set -g exit-empty off
+auto run-shell -b "$repo/bin/tmux-persist autosave"
+sleep 0.5
+check "sin sesiones no se guarda" test ! -e "$HOME/saves"
+auto kill-server 2>/dev/null
+rm -f "$HOME/saves"
+TMUX_PERSIST_INTERVAL=0.2 tmux -L "$sock" -f "$HOME/.tmux.conf" new-session -d -s other "sleep 30" >/dev/null 2>&1
+sleep 0.5
+check "un servidor en otro socket no pisa el guardado" test ! -e "$HOME/saves"
 tmux -L "$sock" kill-server 2>/dev/null
 
 tw_check() {
