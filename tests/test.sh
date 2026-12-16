@@ -36,6 +36,22 @@ check "barra: iconos de sesión, prefijo y reloj" bash -c 'for g in "\xef\x92\x8
 check "barra: marca de paneles sincronizados" grep -q "pane_synchronized" "$repo/tmux.conf"
 check "claude se restaura con --continue" grep -q 'claude->claude --continue' <<<"$(tmux -L "$sock" show -gv @resurrect-processes)"
 check "freebuff se restaura con --continue" grep -q 'freebuff->freebuff --continue' <<<"$(tmux -L "$sock" show -gv @resurrect-processes)"
+relaunch() {
+  local entry match
+  eval "set -- $(tmux -L "$sock" show -gv @resurrect-processes)"
+  for entry in "$@"; do
+    match=${entry%%->*}
+    [[ $command =~ (${match#\~}) ]] && { echo "${entry#*->}"; return; }
+  done
+}
+relaunches() {
+  command=$1
+  test "$(relaunch)" = "$2"
+}
+check "codex se restaura con resume --last" relaunches "/opt/bin/codex -m some-model" "codex resume --last"
+check "opencode se restaura con --continue" relaunches "opencode" "opencode --continue"
+check "pi se restaura con --continue" relaunches "pi" "pi --continue"
+check "un proceso que solo nombra un agente no se relanza" relaunches "vim /tmp/fix-codex/pi.md" ""
 check "prefix w abre el selector de ventanas" grep -q 'tmux-windows' <<<"$(tmux -L "$sock" list-keys -T prefix w)"
 menu=$(tmux -L "$sock" list-keys -T root MouseDown1StatusLeft)
 check "clic en la píldora de la sesión abre el menú" grep -q 'display-menu' <<<"$menu"
