@@ -49,6 +49,8 @@ Clicking the session name pill (left of the status bar) opens a menu to drive tm
 
 `prefix c`, `prefix %` and `prefix "` keep their meaning, but now open the window or pane in the current pane's path.
 
+The terminal emulator's title shows `session:window`.
+
 ## Persistence
 
 The tmux server saves your sessions every 15 minutes with `tmux-resurrect` (version pinned in `install.sh`), and the service restores them when the tmux server starts. Sessions, windows, panes and paths come back. **Processes do not come back**, except the agents: `claude`, `freebuff`, `opencode` and `pi` are relaunched with `--continue`, and `codex` with `resume --last`, in the pane's path, so they pick up the last conversation of that folder. Anything else that was running has to be started again.

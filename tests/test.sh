@@ -27,6 +27,7 @@ export HOME=$tmp/home XDG_RUNTIME_DIR=$tmp
 errors=$(tmux -L "$sock" -f "$repo/tmux.conf" new-session -d 2>&1)
 check "tmux.conf carga sin errores" test -z "$errors"
 check "detach-on-destroy off" test "$(tmux -L "$sock" show -gv detach-on-destroy)" = off
+check "el terminal toma el título sesión:ventana" test "$(tmux -L "$sock" show -gv set-titles):$(tmux -L "$sock" show -gv set-titles-string)" = "on:#S:#W"
 check "history-limit 50000" test "$(tmux -L "$sock" show -gv history-limit)" = 50000
 check "monitor-activity off" test "$(tmux -L "$sock" show -wgv monitor-activity)" = off
 check "monitor-silence 0" test "$(tmux -L "$sock" show -wgv monitor-silence)" = 0

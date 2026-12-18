@@ -49,6 +49,8 @@ Un clic en la píldora con el nombre de la sesión (a la izquierda de la barra) 
 
 `prefix c`, `prefix %` y `prefix "` no cambian, pero ahora abren la ventana o el panel en la ruta del panel actual.
 
+El título del emulador de terminal muestra `sesión:ventana`.
+
 ## Persistencia
 
 El servidor de tmux guarda las sesiones cada 15 minutos con `tmux-resurrect` (versión fijada en `install.sh`), y el servicio las restaura cuando arranca el servidor de tmux. Se recuperan sesiones, ventanas, paneles y rutas. **Los procesos no vuelven**, salvo los agentes: `claude`, `freebuff`, `opencode` y `pi` se relanzan con `--continue`, y `codex` con `resume --last`, en la ruta del panel, y retoman la última conversación de esa carpeta. Cualquier otra cosa que estuviera corriendo hay que relanzarla.
