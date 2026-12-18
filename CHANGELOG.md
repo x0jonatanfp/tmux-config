@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.9.0](https://github.com/x0jonatanfp/tmux-config/compare/v1.8.0...v1.9.0) (2026-12-18)
+
+### Features
+
+* muestra la sesión y la ventana en el título del terminal ([0765c27](https://github.com/x0jonatanfp/tmux-config/commit/0765c2753c71be2f223d616c8feef7d01d3162a2))
+
 ## [1.8.0](https://github.com/x0jonatanfp/tmux-config/compare/v1.7.1...v1.8.0) (2026-12-16)
 
 ### Features
